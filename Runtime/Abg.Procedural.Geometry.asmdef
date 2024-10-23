@@ -1,0 +1,19 @@
+{
+    "name": "Abg.Procedural.Geometry",
+    "rootNamespace": "Abg.Procedural",
+    "references": [
+        "Abg.Common",
+        "Unity.Collections",
+        "Unity.Burst",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
