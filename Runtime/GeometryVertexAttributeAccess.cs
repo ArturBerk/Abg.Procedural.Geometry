@@ -98,7 +98,7 @@ namespace Abg.Procedural
                     switch (attr.size)
                     {
                         case >= 3:
-                            Unsafe.Copy(attr.data, ref value);
+                            UnsafeUtility.CopyStructureToPtr(ref value, attr.data);
                             break;
                         case 2:
                             var fData = (float*)attr.data;

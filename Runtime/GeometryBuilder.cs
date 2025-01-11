@@ -24,9 +24,9 @@ namespace Abg.Procedural
             public VertexAttributeDef Position;
             public VertexAttributeDef Normal;
             public VertexAttributeDef Tangent;
+            public VertexAttributeDef Color;
             public VertexAttributeDef TexCoord0;
             public VertexAttributeDef TexCoord1;
-            public VertexAttributeDef Color;
 
             public int Length => 6;
 
@@ -43,11 +43,11 @@ namespace Abg.Procedural
                         case 2:
                             return Tangent;
                         case 3:
-                            return TexCoord0;
-                        case 4:
-                            return TexCoord1;
-                        case 5:
                             return Color;
+                        case 4:
+                            return TexCoord0;
+                        case 5:
+                            return TexCoord1;
                         default:
                             throw new IndexOutOfRangeException();
                     }
