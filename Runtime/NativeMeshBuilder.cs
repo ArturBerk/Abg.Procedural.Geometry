@@ -315,9 +315,9 @@ namespace Abg.Procedural
             var tempVertices =
                 NativeArrayUnsafeUtility.ConvertExistingDataToNativeArray<T>(vertices.Ptr, vertices.Length,
                     Allocator.Temp);
-// #if ENABLE_UNITY_COLLECTIONS_CHECKS
-//             NativeArrayUnsafeUtility.SetAtomicSafetyHandle(ref tempVertices, AtomicSafetyHandle.GetTempMemoryHandle());
-// #endif
+#if ENABLE_UNITY_COLLECTIONS_CHECKS
+            NativeArrayUnsafeUtility.SetAtomicSafetyHandle(ref tempVertices, AtomicSafetyHandle.GetTempMemoryHandle());
+#endif
             mesh.SetVertexBufferData(tempVertices, 0, 0, vertices.Length);
 
             if (packIndices && indices.Length < ushort.MaxValue)
@@ -337,9 +337,9 @@ namespace Abg.Procedural
                 var tempIndices =
                     NativeArrayUnsafeUtility.ConvertExistingDataToNativeArray<int>(indices.Ptr, indices.Length,
                         Allocator.Temp);
-// #if ENABLE_UNITY_COLLECTIONS_CHECKS
-//             NativeArrayUnsafeUtility.SetAtomicSafetyHandle(ref tempIndices, AtomicSafetyHandle.GetTempMemoryHandle());
-// #endif
+#if ENABLE_UNITY_COLLECTIONS_CHECKS
+            NativeArrayUnsafeUtility.SetAtomicSafetyHandle(ref tempIndices, AtomicSafetyHandle.GetTempMemoryHandle());
+#endif
                 mesh.SetIndexBufferData(tempIndices, 0, 0, tempIndices.Length, meshUpdateFlags);
             }
 
