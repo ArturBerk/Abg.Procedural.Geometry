@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using System;
+using Unity.Collections.LowLevel.Unsafe;
+using UnityEngine;
 
 namespace Abg.Procedural
 {
@@ -54,6 +56,16 @@ namespace Abg.Procedural
         {
             ApplyShared(builder, behaviour, applyToCollider);
             builder.Clear();
+        }
+
+        public unsafe static void CopyIndices<T>(this NativeMeshBuilder<T> builder, Span<int> indices) where T : unmanaged
+        {
+            if (indices.Length != builder.IndexCount)
+                throw new ArgumentException();
+            fixed (int* pIndices = indices)
+            {
+                UnsafeUtility.MemCpy(pIndices, builder.indices.Ptr, UnsafeUtility.SizeOf<int>() * indices.Length);
+            }
         }
     }
 }

@@ -13,8 +13,8 @@ namespace Abg.Procedural
     {
         private static NativeArray<VertexAttributeDescriptor> staticAttributes;
 
-        private UnsafeList<T> vertices;
-        private UnsafeList<int> indices;
+        internal UnsafeList<T> vertices;
+        internal UnsafeList<int> indices;
 
         private int indexOffset;
 
