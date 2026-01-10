@@ -11,8 +11,6 @@ namespace Abg.Procedural
 {
     public unsafe struct NativeMeshBuilder<T> : IDisposable where T : unmanaged
     {
-        private static NativeArray<VertexAttributeDescriptor> staticAttributes;
-
         internal UnsafeList<T> vertices;
         internal UnsafeList<int> indices;
 
@@ -24,75 +22,25 @@ namespace Abg.Procedural
         public ref T Vertex(int index) => ref vertices.ElementAt(index);
         public ref int Index(int index) => ref indices.ElementAt(index);
 
-        public static NativeArray<VertexAttributeDescriptor> Attributes
-        {
-            get
-            {
-                if (!staticAttributes.IsCreated) Init();
-                return staticAttributes;
-            }
-        }
-
-        private NativeArray<VertexAttributeDescriptor> attributes;
-
-        public static void Init()
-        {
-            var type = typeof(T);
-            var attrs = new List<VertexAttributeDescriptor>();
-            foreach (var fieldInfo in type.GetFields(BindingFlags.Instance | BindingFlags.Public |
-                                                     BindingFlags.NonPublic))
-            {
-                var c = fieldInfo.GetCustomAttribute<VertexAttributeAttribute>();
-                if (c == null)
-                {
-                    throw new ArgumentException(
-                        $"All fields of vertex struct \"{type.FullName}\" must define VertexAttributeAttribute");
-                }
-
-                attrs.Add(c.ToDescriptor());
-            }
-
-            staticAttributes = new NativeArray<VertexAttributeDescriptor>(attrs.Count, Allocator.Domain);
-            for (var index = 0; index < attrs.Count; index++)
-            {
-                var vertexAttributeDescriptor = attrs[index];
-                staticAttributes[index] = vertexAttributeDescriptor;
-            }
-        }
-
-        public NativeMeshBuilder(int initialVerticesCapacity, int initialIndicesCapacity,
-            AllocatorManager.AllocatorHandle allocator)
-        {
-            vertices = new UnsafeList<T>(initialVerticesCapacity, allocator);
-            indices = new UnsafeList<int>(initialIndicesCapacity, allocator);
-            indexOffset = 0;
-            attributes = CollectionHelper.CreateNativeArray(Attributes, allocator);
-        }
-
-        public NativeMeshBuilder(AllocatorManager.AllocatorHandle allocator)
-        {
-            vertices = new UnsafeList<T>(1024, allocator);
-            indices = new UnsafeList<int>(1024, allocator);
-            indexOffset = 0;
-            attributes = CollectionHelper.CreateNativeArray(Attributes, allocator);
-        }
+        private VertexAttributes attributes;
 
         public NativeMeshBuilder(AllocatorManager.AllocatorHandle allocator,
-            NativeArray<VertexAttributeDescriptor> attributes)
+            VertexAttributes attributes)
         {
             vertices = new UnsafeList<T>(1024, allocator);
             indices = new UnsafeList<int>(1024, allocator);
             indexOffset = 0;
-            this.attributes = CollectionHelper.CreateNativeArray(attributes, allocator);
+            // this.attributes = CollectionHelper.CreateNativeArray(attributes, allocator);
+            this.attributes = attributes;
         }
 
         public NativeMeshBuilder(int initialVerticesCapacity, int initialIndicesCapacity,
-            AllocatorManager.AllocatorHandle allocator, NativeArray<VertexAttributeDescriptor> attributes)
+            AllocatorManager.AllocatorHandle allocator, VertexAttributes attributes)
         {
             vertices = new UnsafeList<T>(initialVerticesCapacity, allocator);
             indices = new UnsafeList<int>(initialIndicesCapacity, allocator);
             indexOffset = 0;
-            this.attributes = CollectionHelper.CreateNativeArray(attributes, allocator);
+            this.attributes = attributes;
         }
 
         public bool IsCreated => vertices.IsCreated;
@@ -356,7 +304,6 @@ namespace Abg.Procedural
         {
             vertices.Dispose();
             indices.Dispose();
-            attributes.Dispose();
         }
 
         public void ToMeshData(Mesh.MeshData meshData,
