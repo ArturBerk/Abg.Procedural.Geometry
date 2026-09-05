@@ -271,7 +271,13 @@ namespace Abg.Procedural
             }
 
             meshData.subMeshCount = 1;
-            meshData.SetSubMesh(0, new SubMeshDescriptor(0, indexCount), meshUpdateFlags);
+            // Диапазон вершин — явно: конструктор SubMeshDescriptor его не заполняет, а вывести из индексов
+            // Unity может только при валидации. Нули ломают потребителей дескриптора (BVH в UnifiedRayTracing).
+            meshData.SetSubMesh(0, new SubMeshDescriptor(0, indexCount)
+            {
+                firstVertex = 0,
+                vertexCount = vertexCount
+            }, meshUpdateFlags);
         }
 
         public static GeometryBuilderBuilder WithPosition(uint size = 3,

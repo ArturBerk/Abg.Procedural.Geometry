@@ -248,14 +248,30 @@ namespace Abg
                 subMeshBuilder.Indices.ToSpan(iSpan, vertexOffset);
 
                 if (!jointSubMeshes)
-                    meshData.SetSubMesh(i, new SubMeshDescriptor(indexOffset, iSpan.Length), meshUpdateFlags);
+                {
+                    // Диапазон вершин — явно: конструктор SubMeshDescriptor его не заполняет, а вывести из индексов
+                    // Unity может только при валидации. Нули ломают потребителей дескриптора (BVH в UnifiedRayTracing).
+                    meshData.SetSubMesh(i, new SubMeshDescriptor(indexOffset, iSpan.Length)
+                    {
+                        firstVertex = vertexOffset,
+                        vertexCount = vSpan.Length
+                    }, meshUpdateFlags);
+                }
 
                 vertexOffset += vSpan.Length;
                 indexOffset += iSpan.Length;
             }
 
             if (jointSubMeshes)
-                meshData.SetSubMesh(0, new SubMeshDescriptor(0, indexData.Length), meshUpdateFlags);
+            {
+                // Диапазон вершин — явно: конструктор SubMeshDescriptor его не заполняет, а вывести из индексов
+                // Unity может только при валидации. Нули ломают потребителей дескриптора (BVH в UnifiedRayTracing).
+                meshData.SetSubMesh(0, new SubMeshDescriptor(0, indexData.Length)
+                {
+                    firstVertex = 0,
+                    vertexCount = vertexCount
+                }, meshUpdateFlags);
+            }
         }
 
         public readonly struct SubMeshAccess
@@ -454,7 +470,13 @@ namespace Abg
             data->Indices.CopyTo(indexData.AsSpan());
 
             meshData.subMeshCount = 1;
-            meshData.SetSubMesh(0, new SubMeshDescriptor(0, indexData.Length), meshUpdateFlags);
+            // Диапазон вершин — явно: конструктор SubMeshDescriptor его не заполняет, а вывести из индексов
+            // Unity может только при валидации. Нули ломают потребителей дескриптора (BVH в UnifiedRayTracing).
+            meshData.SetSubMesh(0, new SubMeshDescriptor(0, indexData.Length)
+            {
+                firstVertex = 0,
+                vertexCount = vertexData.Length
+            }, meshUpdateFlags);
         }
 
         public readonly struct VertexAccess

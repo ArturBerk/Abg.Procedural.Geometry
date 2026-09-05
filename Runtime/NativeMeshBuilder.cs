@@ -292,7 +292,13 @@ namespace Abg.Procedural
             }
 
             mesh.subMeshCount = 1;
-            mesh.SetSubMesh(0, new SubMeshDescriptor(0, indices.Length), meshUpdateFlags);
+            // Диапазон вершин — явно: конструктор SubMeshDescriptor его не заполняет, а вывести из индексов
+            // Unity может только при валидации. Нули ломают потребителей дескриптора (BVH в UnifiedRayTracing).
+            mesh.SetSubMesh(0, new SubMeshDescriptor(0, indices.Length)
+            {
+                firstVertex = 0,
+                vertexCount = vertices.Length
+            }, meshUpdateFlags);
 
             if (updateBounds)
                 mesh.RecalculateBounds();
@@ -332,7 +338,13 @@ namespace Abg.Procedural
             }
 
             meshData.subMeshCount = 1;
-            meshData.SetSubMesh(0, new SubMeshDescriptor(0, indices.Length, MeshTopology.Triangles), meshUpdateFlags);
+            // Диапазон вершин — явно: конструктор SubMeshDescriptor его не заполняет, а вывести из индексов
+            // Unity может только при валидации. Нули ломают потребителей дескриптора (BVH в UnifiedRayTracing).
+            meshData.SetSubMesh(0, new SubMeshDescriptor(0, indices.Length, MeshTopology.Triangles)
+            {
+                firstVertex = 0,
+                vertexCount = vertices.Length
+            }, meshUpdateFlags);
         }
     }
 }
