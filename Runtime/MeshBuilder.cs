@@ -178,7 +178,7 @@ namespace Abg
             }
         }
 
-        private struct ToMeshDataJob : IJob
+        public struct ToMeshDataJob : IJob
         {
             [ReadOnly] public MeshBuilder<TVertex> MeshBuilder;
             [WriteOnly] public Mesh.MeshData Mesh;
