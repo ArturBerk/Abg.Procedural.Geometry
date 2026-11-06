@@ -378,10 +378,7 @@ namespace Abg
 // #else
             var jobHandle = new MeshBuilderDisposeJob
             {
-                Data = new MeshBuilderDispose
-                {
-                    data = data
-                }
+                Builder = this
             }.Schedule(inputDeps);
 // #endif
             data = null;
@@ -390,29 +387,13 @@ namespace Abg
 
 
         [BurstCompile]
-        private struct MeshBuilderDisposeJob : IJob
+        public struct MeshBuilderDisposeJob : IJob
         {
-            internal MeshBuilderDispose Data;
+            internal MeshBuilder<TVertex> Builder;
 
             public void Execute()
             {
-                Data.Dispose();
-            }
-        }
-
-        [NativeContainer]
-        private struct MeshBuilderDispose
-        {
-            [NativeDisableUnsafePtrRestriction]
-            public InternalData* data;
-
-// #if ENABLE_UNITY_COLLECTIONS_CHECKS
-//             internal AtomicSafetyHandle m_Safety;
-// #endif
-
-            public void Dispose()
-            {
-                data->Dispose();
+                Builder.Dispose();
             }
         }
     }
